@@ -603,7 +603,7 @@ namespace Ambrosia
                 "Leather Rolls to Big Leather Recipe",
                 22,
                 [
-                    new HashCount(47760u, 15),
+                    new HashCount(47760u, 30),
                 ],
                 [
                     new HashCount(23206u, 1)
