@@ -868,6 +868,46 @@ namespace Ambrosia
                     new HashCount(40748u, 1)
                 ]
             );
+
+            AmbrosiaRecipe.Create(
+                "Turabada Arm to Ores Recipe",
+                39,
+                [
+                    new HashCount(15584u, 1)
+                ],
+                [
+                    new HashCount(61670u, 5),
+                    new HashCount(0u, 3)
+                ],
+                modifyOutputs: (NetworkPrefab input, List<HashCount> outputs) =>
+                {
+                    System.Random rng = new System.Random();
+                    outputs[0].count += rng.Next(5 + 1);
+                    outputs[1].count += rng.Next(3 + 1);
+                    float oreRandomFloat = rng.NextFloat();
+                    if (oreRandomFloat <= 0.1f)
+                    {
+                        outputs[1].hash = 11702u;
+                    } 
+                    else if (oreRandomFloat <= 0.25f)
+                    {
+                        outputs[1].hash = 9586u;
+                    } 
+                    else if (oreRandomFloat <= 0.45f)
+                    {
+                        outputs[1].hash = 61650u;
+                    } 
+                    else if (oreRandomFloat <= 0.7f)
+                    {
+                        outputs[1].hash = 61652u;
+                    } 
+                    else
+                    {
+                        outputs[1].hash = 2484u;
+                    }
+                    return outputs;
+                }
+            );
         }
 
         public static PickupDock GetSlotInDockArray(DockArray dockArray, int index)
