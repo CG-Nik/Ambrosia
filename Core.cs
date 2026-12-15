@@ -37,6 +37,7 @@ namespace Ambrosia
             NetworkPrefab? networkPrefab_item = other.GetComponentInParent<NetworkPrefab>();
 
             if (networkPrefab_item == null) { return; }
+            if (other.GetComponentInParent<Pickup>().IsDocked) { return; }
 
             if (Core.ambrosiaRecipeImmuneIdentifiers.Contains(networkPrefab_item.Entity.Identifier)) { return; }
 
@@ -56,6 +57,7 @@ namespace Ambrosia
             AmbrosiaRecipe? ambrosiaRecipe = AmbrosiaRecipe.GetValidAmbrosiaRecipe(networkPrefab_item, prefabHash, prefabCount);
 
             if (ambrosiaRecipe == null) { return; }
+            if (Core.melonPrefEntry_disabledAmbrosiaRecipes.Value.Contains(ambrosiaRecipe.Hash)) { return; }
 
             Core.ambrosiaRecipeCurrentlyBeingInputIdentifiers.Add(networkPrefab_item.Entity.Identifier);
 
@@ -222,6 +224,9 @@ namespace Ambrosia
         public static event Action SetUpAmbrosiaRecipes = () => { };
         public static event Action PostSetUpAmbrosiaRecipes = () => { };
 
+        private MelonPreferences_Category melonPrefCategory;
+        internal static MelonPreferences_Entry<List<uint>> melonPrefEntry_disabledAmbrosiaRecipes;
+
         public static List<uint> ambrosiaRecipeImmuneIdentifiers = [];
         public static List<uint> ambrosiaRecipeCurrentlyBeingInputIdentifiers = [];
 
@@ -240,6 +245,10 @@ namespace Ambrosia
 
         private void ServerInitialized(ServerHandler serverHandler)
         {
+            melonPrefCategory = MelonPreferences.CreateCategory("Ambrosia");
+            melonPrefEntry_disabledAmbrosiaRecipes = melonPrefCategory.CreateEntry<List<uint>>("DisabledAmbrosiaRecipe", []);
+            MelonPreferences.Save();
+
             HarmonyInstance.Patch(AccessTools.Method(typeof(LiquidContainerTrigger), "OnTriggerEnter"), postfix: new HarmonyMethod(typeof(OnTriggerEnterPatch), nameof(OnTriggerEnterPatch.Postfix)));
             HarmonyInstance.Patch(AccessTools.Method(typeof(LiquidContainerTrigger), "OnTriggerExit"), postfix: new HarmonyMethod(typeof(OnTriggerExitPatch), nameof(OnTriggerExitPatch.Postfix)));
         }
@@ -421,29 +430,24 @@ namespace Ambrosia
             );
 
             AmbrosiaRecipe.Create(
-                "Standard Crafted Mould Decraft Recipe",
+                "Standard Crafted Mould to Infinite Mould Recipe",
                 8,
                 [
                     new HashCount(38578u, 1)
                 ],
                 [
-                    new HashCount(38578u, 1),
-                    new HashCount(0u, 1)
+                    new HashCount(14826u, 1)
                 ],
                 inputCondition: (NetworkPrefab inputPrefab) =>
                 {
-                    if (inputPrefab.gameObject.GetComponent<Mould>().Definition != null) { return true; }
-                    return false;
-                },
-                modifyOutputs: (NetworkPrefab inputPrefab, List<HashCount> outputs) =>
-                {
-                    outputs[1].hash = inputPrefab.gameObject.GetComponent<Mould>().Definition.Product.Prefab.Hash;
-                    return outputs;
+                    Mould mould = inputPrefab.gameObject.GetComponent<Mould>();
+                    if (mould.Definition == null) { return false; }
+                    if (!mould.Definition.IsFindable) { return false; }
+                    return true;
                 },
                 postTransmutation: (NetworkPrefab inputPrefab, List<NetworkEntity> outputs) =>
                 {
-                    typeof(Mould).GetField("usage", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(outputs[0].gameObject.GetComponent<Mould>(), inputPrefab.gameObject.GetComponent<Mould>().Usage);
-                    outputs[1].gameObject.GetComponent<PhysicalMaterialPart>().SetMaterial(PhysicalMaterial.All.Where(mat => mat.Hash == 1u).First());
+                    outputs[0].gameObject.GetComponent<Mould>().SetDefinition(inputPrefab.gameObject.GetComponent<Mould>().Definition);
                 }
             );
 
@@ -907,6 +911,94 @@ namespace Ambrosia
                     }
                     return outputs;
                 }
+            );
+
+            AmbrosiaRecipe.Create(
+                "Katana Blade Part 1 to Part 2 Recipe",
+                40,
+                [
+                    new HashCount(12388u, 1)
+                ],
+                [
+                    new HashCount(12386u, 1)
+                ]
+            );
+
+            AmbrosiaRecipe.Create(
+                "Katana Blade Part 2 to Part 1 Recipe",
+                41,
+                [
+                    new HashCount(12386u, 1)
+                ],
+                [
+                    new HashCount(12388u, 1)
+                ]
+            );
+
+            AmbrosiaRecipe.Create(
+                "Naginata Blade Part 1 to Part 2 Recipe",
+                42,
+                [
+                    new HashCount(17238u, 1)
+                ],
+                [
+                    new HashCount(42894u, 1)
+                ]
+            );
+
+            AmbrosiaRecipe.Create(
+                "Naginata Blade Part 2 to Part 1 Recipe",
+                43,
+                [
+                    new HashCount(42894u, 1)
+                ],
+                [
+                    new HashCount(17238u, 1)
+                ]
+            );
+
+            AmbrosiaRecipe.Create(
+                "Sai Blade Part 1 to Part 2 Recipe",
+                44,
+                [
+                    new HashCount(57048u, 1)
+                ],
+                [
+                    new HashCount(56830u, 1)
+                ]
+            );
+
+            AmbrosiaRecipe.Create(
+                "Sai Blade Part 2 to Part 1 Recipe",
+                45,
+                [
+                    new HashCount(56830u, 1)
+                ],
+                [
+                    new HashCount(57048u, 1)
+                ]
+            );
+
+            AmbrosiaRecipe.Create(
+                "Wakizashi Blade Part 1 to Part 2 Recipe",
+                46,
+                [
+                    new HashCount(49774u, 1)
+                ],
+                [
+                    new HashCount(50184u, 1)
+                ]
+            );
+
+            AmbrosiaRecipe.Create(
+                "Wakizashi Blade Part 2 to Part 1 Recipe",
+                47,
+                [
+                    new HashCount(50184u, 1)
+                ],
+                [
+                    new HashCount(49774u, 1)
+                ]
             );
         }
 
